@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Dani's Birthday – Gruene River Trip</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1f2937; --muted:#5b6472; --line:#e3e6ea; --accent:#1d4ed8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+  header { background:#0f3d5e; color:#fff; padding:18px 16px; }
+  header h1 { margin:0; font-size:1.35rem; }
+  header p { margin:4px 0 0; font-size:.95rem; opacity:.9; }
+  main { padding:12px; max-width:1200px; margin:0 auto; }
+  .layout { display:block; }
+  #map { width:100%; height:60vh; min-height:340px; border-radius:12px; border:1px solid var(--line); background:#e8eef2; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.85rem; color:var(--muted); margin:8px 2px 0; }
+  .legend span::before { content:""; display:inline-block; width:22px; height:0; border-top:4px solid var(--c); border-radius:2px; vertical-align:middle; margin-right:6px; }
+  .cards { margin-top:14px; display:grid; gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; cursor:pointer; }
+  .card.top { border:2px solid #15803d; }
+  .card h2 { margin:0; font-size:1.08rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .role { color:var(--muted); font-size:.88rem; margin:2px 0 8px; }
+  .walk { font-weight:600; margin:0 0 8px; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:4px 10px; margin:0 0 10px; font-size:.93rem; }
+  dt { color:var(--muted); }
+  dd { margin:0; }
+  .badge { background:#15803d; color:#fff; font-size:.7rem; font-weight:700; letter-spacing:.04em; padding:2px 7px; border-radius:999px; white-space:nowrap; }
+  a.btn { display:inline-block; padding:8px 12px; border-radius:8px; background:var(--accent); color:#fff; text-decoration:none; font-size:.93rem; }
+  .pin { display:flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); border:2px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,.4); color:#fff; font-weight:700; font-size:14px; }
+  .pin span { transform:rotate(45deg); }
+  .leaflet-popup-content { margin:10px 12px; font-size:.93rem; min-width:190px; max-width:260px; }
+  .leaflet-popup-content h3 { margin:0 0 4px; font-size:1rem; }
+  .leaflet-popup-content p { margin:3px 0; }
+  footer { max-width:1200px; margin:0 auto; padding:8px 14px 24px; color:var(--muted); font-size:.82rem; }
+  @media (min-width: 900px) {
+    .layout { display:grid; grid-template-columns: 1.4fr 1fr; gap:16px; align-items:start; }
+    #map { height: calc(100vh - 170px); min-height: 520px; position: sticky; top: 12px; }
+    .cards { margin-top:0; }
+    header h1 { font-size:1.6rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Dani's Birthday – Gruene River Trip</h1>
+  <p>Rental options and walking routes from Life is Gruene · Sep 17–19, 2027</p>
+</header>
+<main>
+  <div class="layout">
+    <div>
+      <div id="map" role="region" aria-label="Map of rental options"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <section class="cards" id="cards" aria-label="Rental options"></section>
+  </div>
+</main>
+<footer>
+  <p>Prices are for 2 nights, include fees, and exclude taxes, as of Dec 2026. Airbnb pin locations are approximate (fuzzed by about 150 m), so condo walks may be a little shorter or longer. Walk distances and times are from OpenStreetMap walking routes. Tap a pin or a card for details.</p>
+  <p>Map © <a href="https://www.openstreetmap.org/copyright" rel="noopener noreferrer">OpenStreetMap</a> contributors. No sign-up, no tracking.</p>
+</footer>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script>
+const DATA = {"places": [{"id": "a", "pin": "A", "name": "Life is Gruene", "role": "Main house (House A)", "color": "#1d4ed8", "lat": 29.7300294, "lng": -98.1097197, "url": "https://www.vrbo.com/7629325ha", "link": "View on Vrbo", "walk": "Starting point", "popupNote": "1210 Sleepy Hollow Ln · the main house", "details": [["Address", "1210 Sleepy Hollow Ln"], ["Size", "Sleeps 15 (6 couples + 3 singles)"], ["Sep 17–19, 2027", "$4,684 for 2 nights, incl. fees, before taxes"], ["Cancellation", "Full refund until Apr 2, 2027"]]}, {"id": "b", "pin": "B", "name": "Gruene River Guest House", "role": "Second house (House B)", "color": "#7c3aed", "lat": 29.7301487, "lng": -98.1094694, "url": "https://www.vrbo.com/4570908ha", "link": "View on Vrbo", "walk": "Next door · about 85 ft", "popupNote": "1230 Sleepy Hollow Ln · right next door to Life is Gruene", "details": [["Address", "1230 Sleepy Hollow Ln"], ["Size", "Sleeps 17 (7 couples + 3 singles)"], ["Sep 17–19, 2027", "$3,423 for 2 nights"], ["Cancellation", "Full refund until Feb 15, 2027"]]}, {"id": "t", "pin": "1", "name": "Tucked away on the Guadalupe", "role": "Backup condo", "color": "#15803d", "badge": "TOP BACKUP PICK", "lat": 29.73578, "lng": -98.10547, "url": "https://www.airbnb.com/rooms/48052243", "link": "View on Airbnb", "approx": true, "walk": "0.51 mi · about 11 min walk", "popupNote": "Top backup pick · same side of the river as Life is Gruene", "details": [["Size", "3 bedrooms, 4 queens, 2 baths"], ["Rating", "4.97 (265 reviews)"], ["Sep 17–19, 2027", "$918 (May 7–9: $808)"], ["Cancellation", "Full refund until Aug 18, 2027 at 4 PM, then 50% of the nights until Sep 10, then none"], ["Pin", "Airbnb pin is approximate (fuzzed by about 150 m)"]]}, {"id": "d", "pin": "2", "name": "Downtown Gruene condo complex", "role": "Backup condo · across the river", "color": "#c2410c", "lat": 29.73583, "lng": -98.10341, "url": "https://www.airbnb.com/rooms/28715534", "link": "View on Airbnb", "approx": true, "walk": "1.31 mi · about 28 min walk", "popupNote": "Across the river · walk goes over the Gruene Rd bridge", "details": [["Route", "Via the Gruene Rd bridge, across the river"], ["Rating", "4.72 (47 reviews)"], ["Sep 17–19, 2027", "$803"], ["Cancellation", "Full refund until Aug 18, 2027 at 4 PM, then 50% of the nights until Sep 10, then none"], ["Other units in the complex", "VG 206 ($975), VG 306 ($994), Poolside ($1,017)"], ["Pin", "Airbnb pin is approximate (fuzzed by about 150 m)"]]}], "routes": {"b": [[29.73009, -98.109801], [29.730267, -98.109625]], "t": [[29.73009, -98.109801], [29.730671, -98.10922], [29.730787, -98.109101], [29.731427, -98.108447], [29.731758, -98.108107], [29.732247, -98.107606], [29.732527, -98.10732], [29.73262, -98.107226], [29.732975, -98.106867], [29.733048, -98.106793], [29.733799, -98.106033], [29.73382, -98.10594], [29.733812, -98.10586], [29.733858, -98.10567], [29.733892, -98.10554], [29.733963, -98.105411], [29.734045, -98.105418], [29.734167, -98.105491], [29.73434, -98.105611], [29.734835, -98.105906], [29.735182, -98.106115], [29.7353, -98.105848], [29.735386, -98.105642]], "d": [[29.73009, -98.109801], [29.730027, -98.109865], [29.729958, -98.109934], [29.729915, -98.109998], [29.7299, -98.110044], [29.729904, -98.11009], [29.729962, -98.110184], [29.73001, -98.110242], [29.730837, -98.111096], [29.730897, -98.11116], [29.731472, -98.11177], [29.731799, -98.112116], [29.732066, -98.1124], [29.732625, -98.112993], [29.732813, -98.113216], [29.73341, -98.113853], [29.733633, -98.113517], [29.733714, -98.113381], [29.733814, -98.113154], [29.734017, -98.112583], [29.734027, -98.112562], [29.734051, -98.112511], [29.734107, -98.112374], [29.734166, -98.112252], [29.73419, -98.112206], [29.734298, -98.111999], [29.734412, -98.111815], [29.734675, -98.111366], [29.734862, -98.111072], [29.734939, -98.110944], [29.735055, -98.110751], [29.735674, -98.1098], [29.736131, -98.109097], [29.736227, -98.108949], [29.73632, -98.108799], [29.736461, -98.108571], [29.736648, -98.108271], [29.73673, -98.108143], [29.736854, -98.107951], [29.737332, -98.107206], [29.737394, -98.107109], [29.737694, -98.106689], [29.73787, -98.106444], [29.737936, -98.106377], [29.738076, -98.106301], [29.738585, -98.106038], [29.738686, -98.105956], [29.738737, -98.105905], [29.738811, -98.10578], [29.738925, -98.10552], [29.739083, -98.105137], [29.739123, -98.104972], [29.739131, -98.104894], [29.739115, -98.104831], [29.739066, -98.104756], [29.738999, -98.104689], [29.738972, -98.104666], [29.738949, -98.104647], [29.738747, -98.104506], [29.738725, -98.104488], [29.738533, -98.104329], [29.738472, -98.104279], [29.738195, -98.104071], [29.737931, -98.103873], [29.737869, -98.103826], [29.737642, -98.103675], [29.737467, -98.103558], [29.737384, -98.103507], [29.737198, -98.103394], [29.73703, -98.103287], [29.736987, -98.103259], [29.736731, -98.103117], [29.736621, -98.103353], [29.7364, -98.103737], [29.736107, -98.103572], [29.736034, -98.103555], [29.735953, -98.103618]]}, "routeStats": {"b": {"m": 26, "s": 20.8}, "t": {"m": 816.7, "s": 653.5}, "d": {"m": 2105.9, "s": 1685.2}}};
+const map = L.map('map', { scrollWheelZoom: true });
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).addTo(map);
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const markers = {};
+const bounds = [];
+
+for (const p of DATA.places) {
+  if (p.id === 'a') continue;
+  const line = DATA.routes[p.id];
+  L.polyline(line, { color: '#ffffff', weight: 8, opacity: 0.9 }).addTo(map);
+  L.polyline(line, { color: p.color, weight: 4, opacity: 0.95, dashArray: p.id === 'b' ? '2 6' : null }).addTo(map);
+  line.forEach(c => bounds.push(c));
+}
+
+for (const p of DATA.places) {
+  const icon = L.divIcon({
+    className: '',
+    html: `<div class="pin" style="background:${p.color}"><span>${esc(p.pin)}</span></div>`,
+    iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28]
+  });
+  const badge = p.badge ? ` <span class="badge">${esc(p.badge)}</span>` : '';
+  const popup = `<h3>${esc(p.name)}${badge}</h3>` +
+    `<p><strong>${p.id === 'a' ? 'Starting point' : 'Walk from Life is Gruene: ' + esc(p.walk)}</strong></p>` +
+    `<p>${esc(p.popupNote)}</p>` +
+    `<p><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.link)}</a></p>`;
+  const m = L.marker([p.lat, p.lng], { icon, title: p.name, zIndexOffset: p.id === 'a' ? 1000 : 0 }).addTo(map).bindPopup(popup);
+  markers[p.id] = m;
+  bounds.push([p.lat, p.lng]);
+}
+map.fitBounds(bounds, { padding: [40, 40] });
+
+const legend = document.getElementById('legend');
+for (const p of DATA.places) {
+  if (p.id === 'a') continue;
+  const s = document.createElement('span');
+  s.style.setProperty('--c', p.color);
+  s.textContent = 'Route to ' + p.name;
+  legend.appendChild(s);
+}
+
+const cards = document.getElementById('cards');
+for (const p of DATA.places) {
+  const el = document.createElement('article');
+  el.className = 'card' + (p.badge ? ' top' : '');
+  const rows = p.details.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+  el.innerHTML = `<h2><span class="pin" style="position:static;display:inline-flex;width:24px;height:24px;transform:none;border-radius:50%;font-size:12px;box-shadow:none;background:${p.color}">${esc(p.pin)}</span>${esc(p.name)}${p.badge ? ` <span class="badge">${esc(p.badge)}</span>` : ''}</h2>` +
+    `<div class="role">${esc(p.role)}</div>` +
+    (p.id === 'a' ? '' : `<p class="walk">Walk from Life is Gruene: ${esc(p.walk)}</p>`) +
+    `<dl>${rows}</dl>` +
+    `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.link)}</a>`;
+  el.addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    map.panTo([p.lat, p.lng]);
+    markers[p.id].openPopup();
+    if (window.innerWidth < 900) document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  cards.appendChild(el);
+}
+</script>
+</body>
+</html>
